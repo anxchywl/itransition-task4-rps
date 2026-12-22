@@ -1,0 +1,46 @@
+main {
+    max-width: 44rem;
+}
+
+.move-card {
+    width: 8rem;
+    height: 8rem;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-wrap: anywhere;
+    color: black;
+    background: white;
+    border: 1px solid black;
+}
+
+button.move-card:hover,
+button.move-card:focus-visible,
+.move-card.winner {
+    color: white;
+    background: black;
+}
+
+.move-card.hidden-move {
+    color: gray;
+    border-color: lightgray;
+}
+
+.drag-handle {
+    cursor: grab;
+}
+
+.chat-message {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.chat-message.own {
+    font-weight: bold;
+}
+
+.form-control:focus {
+    border-color: black;
+    box-shadow: none;
+}
