@@ -6,6 +6,8 @@ builder.Services.AddMemoryCache();
 var app = builder.Build();
 app.UseFileServer();
 
+app.MapGet("/api/names/random", MoveNames.Generate);
+
 app.MapPost("/api/rounds", (string[] moves, IMemoryCache rounds) =>
 {
     if (!Rules.AreValid(moves))

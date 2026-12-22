@@ -88,5 +88,64 @@ function showProof(key, message) {
     element("check").href = `https://gchq.github.io/CyberChef/#recipe=${encodeURIComponent(recipe)}&input=${encodeURIComponent(input)}`;
 }
 
+const listedNames = () => [...element("move-list").querySelectorAll("input")].map(input => input.value.trim());
+
+function findProblem(names) {
+    if (names.length < 3 || names.length % 2 === 0)
+        return "Use an odd number of moves, at least 3";
+    if (names.includes(""))
+        return "Every move needs a name";
+    if (new Set(names.map(name => name.toLowerCase())).size < names.length)
+        return "Names must be different";
+    return "";
+}
+
+function checkSettings() {
+    const names = listedNames();
+    const problem = findProblem(names);
+    element("problem").textContent = problem;
+    element("save").disabled = problem !== "";
+    const half = Math.floor(names.length / 2);
+    element("rule").textContent = problem ? "" :
+        `The list is a circle. Each move beats ${half} above it and loses to ${half} below it. Drag to reorder.`;
+}
+
+function addRow(name) {
+    const row = element("move-row").content.cloneNode(true).firstElementChild;
+    row.querySelector("input").value = name;
+    row.querySelector("button").onclick = () => {
+        row.remove();
+        checkSettings();
+    };
+    element("move-list").append(row);
+    checkSettings();
+}
+
+async function addRandomMove() {
+    const usedNames = listedNames();
+    let name;
+    do {
+        name = await (await request("api/names/random")).text();
+    } while (usedNames.includes(name));
+    addRow(name);
+}
+
+function openSettings() {
+    element("move-list").replaceChildren();
+    moves.forEach(addRow);
+}
+
+function saveSettings(event) {
+    event.preventDefault();
+    moves = listedNames();
+    bootstrap.Modal.getInstance(element("settings")).hide();
+    startRound();
+}
+
+new Sortable(element("move-list"), { handle: ".drag-handle", animation: 150 });
+element("settings").addEventListener("show.bs.modal", openSettings);
+element("settings-form").addEventListener("input", checkSettings);
+element("settings-form").addEventListener("submit", saveSettings);
+element("add").onclick = addRandomMove;
 element("again").onclick = startRound;
 startRound();
