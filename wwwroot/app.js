@@ -11,6 +11,12 @@ async function request(url, options) {
     return response;
 }
 
+const postJson = (url, body) => request(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+});
+
 function hideCard(card) {
     card.textContent = "?";
     card.className = "move-card hidden-move";
@@ -47,11 +53,7 @@ function showError() {
 
 async function startRound() {
     try {
-        const response = await request("api/rounds", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(moves)
-        });
+        const response = await postJson("api/rounds", moves);
         round = await response.json();
         hideCard(element("player-card"));
         hideCard(element("computer-card"));
@@ -142,10 +144,39 @@ function saveSettings(event) {
     startRound();
 }
 
+function addMessage(text, isOwn) {
+    const message = document.createElement("p");
+    message.className = "chat-message";
+    message.classList.toggle("own", isOwn);
+    message.textContent = text;
+    element("chat").append(message);
+    message.scrollIntoView();
+    return message;
+}
+
+async function askBot(event) {
+    event.preventDefault();
+    const text = element("question").value.trim();
+    if (!text)
+        return;
+    element("question").value = "";
+    element("ask").disabled = true;
+    addMessage(text, true);
+    const answer = addMessage("Thinking", false);
+    try {
+        answer.textContent = await (await postJson("api/questions", { moves, text })).text();
+    } catch {
+        answer.textContent = "The help bot is not available now, try again later";
+    }
+    answer.scrollIntoView();
+    element("ask").disabled = false;
+}
+
 new Sortable(element("move-list"), { handle: ".drag-handle", animation: 150 });
 element("settings").addEventListener("show.bs.modal", openSettings);
 element("settings-form").addEventListener("input", checkSettings);
 element("settings-form").addEventListener("submit", saveSettings);
+element("question-form").addEventListener("submit", askBot);
 element("add").onclick = addRandomMove;
 element("again").onclick = startRound;
 startRound();

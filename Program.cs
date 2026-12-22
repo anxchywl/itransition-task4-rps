@@ -3,6 +3,7 @@ using RpsGame;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddMemoryCache();
+builder.Services.AddSingleton<HelpBot>();
 var app = builder.Build();
 app.UseFileServer();
 
@@ -28,5 +29,10 @@ app.MapPost("/api/rounds/{id:guid}/moves/{playerMove:int}", (Guid id, int player
     rounds.Remove(id);
     return Results.Ok(new { round.ComputerMove, round.Key, Result = round.Play(playerMove).ToString() });
 });
+
+app.MapPost("/api/questions", async (BotQuestion question, HelpBot bot) =>
+    Rules.AreValid(question.Moves) && question.Text.Length is > 0 and <= 300
+        ? Results.Text(await bot.Answer(question.Moves, question.Text))
+        : Results.BadRequest());
 
 app.Run();
