@@ -1,4 +1,5 @@
 using System.ClientModel;
+using System.ClientModel.Primitives;
 using OpenAI;
 using OpenAI.Chat;
 
@@ -9,7 +10,12 @@ public class HelpBot(IConfiguration configuration)
     private readonly ChatClient client = new(
         configuration["Bot:Model"],
         new ApiKeyCredential(configuration["Bot:Key"] ?? throw new InvalidOperationException("Bot:Key is not set")),
-        new OpenAIClientOptions { Endpoint = new Uri(configuration["Bot:Endpoint"]!) });
+        new OpenAIClientOptions
+        {
+            Endpoint = new Uri(configuration["Bot:Endpoint"]!),
+            NetworkTimeout = TimeSpan.FromSeconds(15),
+            RetryPolicy = new ClientRetryPolicy(maxRetries: 1)
+        });
 
     public async Task<string> Answer(string[] moves, string question)
     {
