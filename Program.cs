@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Caching.Memory;
-using RpsGame;
+using RpsGame.Bot;
+using RpsGame.Game;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddMemoryCache();

@@ -6,7 +6,16 @@ one player web game with any odd number of moves, asp.net core minimal api and b
 - names, order and number of moves are changed in settings
 - the server picks its move first and shows its hmac-sha256, the key is revealed after the player's turn
 
-run: `dotnet run`
+live: https://itransition-task4-rps.onrender.com
+
+run: `dotnet run`, needs the .net 10 sdk
+
+## structure
+
+- `Program.cs` api endpoints
+- `Game/` rules, rounds with hmac, random move names
+- `Bot/` help bot
+- `wwwroot/` the page
 
 ## help bot
 

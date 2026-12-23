@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 
-namespace RpsGame;
+namespace RpsGame.Game;
 
 public class Round
 {

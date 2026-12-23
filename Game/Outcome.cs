@@ -1,4 +1,4 @@
-namespace RpsGame;
+namespace RpsGame.Game;
 
 public enum Outcome
 {

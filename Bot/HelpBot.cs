@@ -2,8 +2,9 @@ using System.ClientModel;
 using System.ClientModel.Primitives;
 using OpenAI;
 using OpenAI.Chat;
+using RpsGame.Game;
 
-namespace RpsGame;
+namespace RpsGame.Bot;
 
 public class HelpBot(IConfiguration configuration)
 {

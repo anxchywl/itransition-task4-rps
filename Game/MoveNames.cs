@@ -1,6 +1,6 @@
 using Bogus;
 
-namespace RpsGame;
+namespace RpsGame.Game;
 
 public static class MoveNames
 {
